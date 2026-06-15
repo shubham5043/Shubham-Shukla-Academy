@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduReach — Learn Without Limits</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0F1117;
+    --paper: #F8F7F3;
+    --sky: #2C6BED;
+    --sky-light: #EBF1FD;
+    --gold: #F5A623;
+    --mint: #1DBF8A;
+    --slate: #5A6173;
+    --border: #E2E0D8;
+    --white: #FFFFFF;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(248,247,243,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--ink); text-decoration: none; letter-spacing: -0.5px; }
+  .logo span { color: var(--sky); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--slate); font-size: 0.875rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--sky); }
+  .nav-cta { background: var(--sky); color: #fff; border: none; padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s; font-family: 'Inter', sans-serif; }
+  .nav-cta:hover { background: #1a55d4; transform: translateY(-1px); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 2px; background: var(--ink); border-radius: 2px; }
+
+  /* HERO */
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5vw 5vw 4vw;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse 60% 60% at 80% 40%, rgba(44,107,237,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 50% at 20% 80%, rgba(29,191,138,0.06) 0%, transparent 60%);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; width: 100%; }
+  .hero-eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--sky); margin-bottom: 1.25rem; }
+  .hero-title { font-family: 'Syne', sans-serif; font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 1.5rem; }
+  .hero-title em { font-style: normal; color: var(--sky); }
+  .hero-sub { font-size: 1.05rem; color: var(--slate); max-width: 480px; margin-bottom: 2.5rem; line-height: 1.7; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { background: var(--sky); color: #fff; padding: 0.85rem 2rem; border-radius: 10px; font-size: 0.95rem; font-weight: 600; text-decoration: none; transition: background 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 4px 18px rgba(44,107,237,0.35); display: inline-flex; align-items: center; gap: 0.5rem; }
+  .btn-primary:hover { background: #1a55d4; transform: translateY(-2px); box-shadow: 0 8px 26px rgba(44,107,237,0.4); }
+  .btn-outline { border: 2px solid var(--border); color: var(--ink); padding: 0.85rem 2rem; border-radius: 10px; font-size: 0.95rem; font-weight: 600; text-decoration: none; transition: border-color 0.2s, color 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+  .btn-outline:hover { border-color: var(--sky); color: var(--sky); }
+  .hero-stats { display: flex; gap: 2.5rem; margin-top: 3rem; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--ink); }
+  .stat-label { font-size: 0.78rem; color: var(--slate); margin-top: 2px; }
+
+  /* Hero visual */
+  .hero-visual { position: relative; }
+  .card-stack { position: relative; width: 100%; max-width: 420px; margin-left: auto; }
+  .hero-card {
+    background: var(--white); border-radius: 20px; padding: 1.75rem;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.08); border: 1px solid var(--border);
+    position: relative; z-index: 2;
+  }
+  .card-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--sky-light); color: var(--sky); font-size: 0.72rem; font-weight: 600; padding: 0.3rem 0.75rem; border-radius: 100px; margin-bottom: 1rem; }
+  .card-badge .dot { width: 6px; height: 6px; background: var(--sky); border-radius: 50%; animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+  .card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 0.75rem; }
+  .card-progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--slate); margin-bottom: 0.4rem; }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; margin-bottom: 1rem; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--sky), var(--mint)); border-radius: 100px; width: 68%; }
+  .avatar-row { display: flex; align-items: center; gap: 0.6rem; }
+  .avatars { display: flex; }
+  .av { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; margin-left: -8px; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+  .av:first-child { margin-left: 0; }
+  .av-1 { background: #2C6BED; } .av-2 { background: #F5A623; } .av-3 { background: #1DBF8A; } .av-4 { background: #E05C5C; }
+  .avatar-text { font-size: 0.75rem; color: var(--slate); }
+
+  .floating-pill {
+    position: absolute; background: var(--white); border-radius: 12px; padding: 0.65rem 1rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1); border: 1px solid var(--border);
+    font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .pill-1 { bottom: -1.5rem; left: -2rem; animation-delay: 0s; }
+  .pill-2 { top: -1.5rem; right: -1rem; animation-delay: 1.5s; }
+  .pill-icon { font-size: 1rem; }
+
+  /* TICKER */
+  .ticker { background: var(--sky); color: #fff; overflow: hidden; padding: 0.6rem 0; white-space: nowrap; }
+  .ticker-inner { display: inline-flex; animation: scroll 28s linear infinite; }
+  .ticker-item { padding: 0 2.5rem; font-size: 0.8rem; font-weight: 500; opacity: 0.9; }
+  .ticker-sep { opacity: 0.4; }
+  @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* SECTIONS */
+  section { padding: 5rem 5vw; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+  .section-eyebrow { font-size: 0.72rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--sky); margin-bottom: 0.75rem; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -0.8px; margin-bottom: 1rem; }
+  .section-sub { color: var(--slate); font-size: 1rem; max-width: 520px; line-height: 1.7; }
+
+  /* HOW IT WORKS */
+  #how { background: var(--white); }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-top: 3.5rem; }
+  .step {
+    position: relative; padding: 2rem 1.75rem;
+    border: 1px solid var(--border); border-radius: 16px;
+    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+    background: var(--paper);
+  }
+  .step:hover { border-color: var(--sky); box-shadow: 0 8px 28px rgba(44,107,237,0.12); transform: translateY(-4px); }
+  .step-num { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; color: var(--sky-light); line-height: 1; margin-bottom: 1rem; }
+  .step-icon { font-size: 1.6rem; margin-bottom: 0.75rem; }
+  .step h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .step p { font-size: 0.85rem; color: var(--slate); line-height: 1.65; }
+
+  /* COURSES */
+  .courses-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; flex-wrap: gap; gap: 1rem; }
+  .filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .tab { padding: 0.4rem 1rem; border: 1px solid var(--border); border-radius: 100px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--slate); font-family: 'Inter', sans-serif; }
+  .tab.active, .tab:hover { background: var(--sky); color: #fff; border-color: var(--sky); }
+  .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+  .course-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+  }
+  .course-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.09); }
+  .course-thumb {
+    height: 140px; display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; position: relative; overflow: hidden;
+  }
+  .course-body { padding: 1.25rem; }
+  .course-tag { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--sky); margin-bottom: 0.5rem; }
+  .course-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; line-height: 1.35; }
+  .course-meta { font-size: 0.78rem; color: var(--slate); margin-bottom: 1rem; }
+  .course-footer { display: flex; justify-content: space-between; align-items: center; }
+  .course-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--ink); }
+  .course-price .orig { font-size: 0.75rem; font-weight: 400; color: var(--slate); text-decoration: line-through; margin-left: 0.3rem; }
+  .free-badge { background: #E8FBF4; color: var(--mint); font-size: 0.7rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; }
+  .enroll-btn { background: var(--sky); color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s; font-family: 'Inter', sans-serif; }
+  .enroll-btn:hover { background: #1a55d4; }
+  .stars { color: var(--gold); font-size: 0.75rem; }
+
+  /* PRICING */
+  #pricing { background: var(--ink); color: var(--white); }
+  #pricing .section-eyebrow { color: var(--gold); }
+  #pricing .section-title { color: var(--white); }
+  #pricing .section-sub { color: rgba(255,255,255,0.6); }
+  .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 3.5rem; }
+  .plan {
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 2rem;
+    position: relative; transition: border-color 0.25s, transform 0.25s;
+  }
+  .plan:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-4px); }
+  .plan.featured { border-color: var(--sky); background: rgba(44,107,237,0.12); }
+  .plan-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--sky); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 0.3rem 1rem; border-radius: 100px; white-space: nowrap; }
+  .plan-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .plan-price { font-family: 'Syne', sans-serif; font-size: 2.6rem; font-weight: 800; margin-bottom: 0.25rem; line-height: 1; }
+  .plan-price span { font-size: 1rem; font-weight: 400; opacity: 0.6; }
+  .plan-desc { font-size: 0.82rem; opacity: 0.6; margin-bottom: 1.5rem; }
+  .plan-features { list-style: none; margin-bottom: 2rem; }
+  .plan-features li { font-size: 0.85rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; gap: 0.6rem; align-items: flex-start; }
+  .plan-features li::before { content: '✓'; color: var(--mint); font-weight: 700; flex-shrink: 0; }
+  .plan-btn { width: 100%; padding: 0.85rem; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; border: none; }
+  .plan-btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.25) !important; color: #fff; }
+  .plan-btn-outline:hover { border-color: rgba(255,255,255,0.6) !important; }
+  .plan-btn-solid { background: var(--sky); color: #fff; }
+  .plan-btn-solid:hover { background: #1a55d4; }
+  .plan-btn-gold { background: var(--gold); color: var(--ink); }
+  .plan-btn-gold:hover { background: #e8971e; }
+
+  /* ENROLLMENT FORM */
+  #enroll { background: var(--paper); }
+  .enroll-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .enroll-info h2 { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 2.5vw, 2.4rem); font-weight: 800; letter-spacing: -0.8px; margin-bottom: 1.25rem; }
+  .enroll-info p { color: var(--slate); font-size: 0.95rem; line-height: 1.75; margin-bottom: 2rem; }
+  .trust-items { display: flex; flex-direction: column; gap: 0.85rem; }
+  .trust-item { display: flex; align-items: flex-start; gap: 0.75rem; }
+  .trust-icon { width: 32px; height: 32px; background: var(--sky-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+  .trust-text strong { font-size: 0.85rem; display: block; margin-bottom: 0.15rem; }
+  .trust-text span { font-size: 0.78rem; color: var(--slate); }
+
+  .enroll-form {
+    background: var(--white); border: 1px solid var(--border); border-radius: 24px;
+    padding: 2.5rem; box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+  }
+  .form-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; margin-bottom: 0.4rem; }
+  .form-sub { font-size: 0.82rem; color: var(--slate); margin-bottom: 2rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { margin-bottom: 1.1rem; }
+  .form-group label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 0.875rem; font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--sky); box-shadow: 0 0 0 3px rgba(44,107,237,0.12);
+  }
+  .form-group textarea { resize: vertical; min-height: 90px; }
+  .form-submit {
+    width: 100%; padding: 1rem; background: var(--sky); color: #fff;
+    border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; transition: background 0.2s, transform 0.15s;
+    font-family: 'Inter', sans-serif; margin-top: 0.5rem;
+    box-shadow: 0 4px 18px rgba(44,107,237,0.35);
+  }
+  .form-submit:hover { background: #1a55d4; transform: translateY(-1px); }
+  .form-note { text-align: center; font-size: 0.72rem; color: var(--slate); margin-top: 1rem; }
+
+  /* SUCCESS */
+  .success-msg { display: none; text-align: center; padding: 2rem; }
+  .success-msg .check { font-size: 3.5rem; margin-bottom: 1rem; }
+  .success-msg h3 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .success-msg p { color: var(--slate); font-size: 0.9rem; }
+
+  /* TESTIMONIALS */
+  #testimonials { background: var(--white); }
+  .testi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .testi-card {
+    background: var(--paper); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.75rem; transition: box-shadow 0.25s;
+  }
+  .testi-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+  .testi-text { font-size: 0.88rem; line-height: 1.7; color: var(--ink); margin-bottom: 1.25rem; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 0.75rem; }
+  .testi-av { width: 38px; height: 38px; border-radius: 50%; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+  .testi-name { font-size: 0.82rem; font-weight: 700; }
+  .testi-loc { font-size: 0.72rem; color: var(--slate); }
+
+  /* FOOTER */
+  footer { background: var(--ink); color: rgba(255,255,255,0.7); padding: 4rem 5vw 2rem; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: #fff; margin-bottom: 0.75rem; }
+  .footer-logo span { color: var(--sky); }
+  .footer-desc { font-size: 0.82rem; line-height: 1.7; max-width: 260px; }
+  footer h4 { font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 1rem; }
+  footer ul { list-style: none; }
+  footer ul li { margin-bottom: 0.6rem; }
+  footer ul a { color: rgba(255,255,255,0.65); text-decoration: none; font-size: 0.83rem; transition: color 0.2s; }
+  footer ul a:hover { color: #fff; }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.75rem; }
+  .footer-langs { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .lang-pill { padding: 0.25rem 0.65rem; border: 1px solid rgba(255,255,255,0.15); border-radius: 100px; font-size: 0.72rem; cursor: pointer; transition: border-color 0.2s; }
+  .lang-pill:hover { border-color: rgba(255,255,255,0.5); }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .modal { background: var(--white); border-radius: 20px; max-width: 480px; width: 100%; padding: 2.5rem; position: relative; animation: slideUp 0.25s; }
+  @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-close { position: absolute; top: 1.25rem; right: 1.25rem; background: var(--border); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+  .modal-close:hover { background: #d0cec8; }
+  .modal h2 { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .modal-course { font-size: 0.82rem; color: var(--sky); font-weight: 600; margin-bottom: 1.5rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .hero-visual { display: none; }
+    .enroll-wrapper { grid-template-columns: 1fr; gap: 3rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#"><span>Edu</span>Reach</a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#courses">Courses</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Stories</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('enroll').scrollIntoView({behavior:'smooth'})">Enroll Free →</button>
+  <div class="hamburger" onclick="toggleMenu(this)">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Free Enrollment · Worldwide Access</p>
+      <h1 class="hero-title">Quality Education<br>for <em>Every</em> Student,<br>Everywhere.</h1>
+      <p class="hero-sub">No barriers, no borders. Enroll in expert-led courses for free or at a nominal fee — and start learning today from wherever you are in the world.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#enroll">Start Learning Free →</a>
+        <a class="btn-outline" href="#courses">Browse Courses</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">120+</div>
+          <div class="stat-label">Countries Reached</div>
+        </div>
+        <div>
+          <div class="stat-num">50K+</div>
+          <div class="stat-label">Students Enrolled</div>
+        </div>
+        <div>
+          <div class="stat-num">₹99</div>
+          <div class="stat-label">Starting Price</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="card-stack">
+        <div class="floating-pill pill-2">
+          <span class="pill-icon">🏆</span> Certificate Included
+        </div>
+        <div class="hero-card">
+          <div class="card-badge"><span class="dot"></span> Live Now</div>
+          <div class="card-title">Web Development Bootcamp</div>
+          <div class="card-progress-label"><span>Your Progress</span><span>68%</span></div>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <div style="font-size:0.78rem;color:var(--slate);margin-bottom:1rem;">Module 7 of 10 · Next: React Hooks</div>
+          <div class="avatar-row">
+            <div class="avatars">
+              <div class="av av-1">AS</div>
+              <div class="av av-2">PK</div>
+              <div class="av av-3">MR</div>
+              <div class="av av-4">JL</div>
+            </div>
+            <div class="avatar-text">+4,821 students learning now</div>
+          </div>
+        </div>
+        <div class="floating-pill pill-1">
+          <span class="pill-icon">✅</span> 100% Online · Self-paced
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">🌏 Available in 12 Languages</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">📱 Mobile Friendly</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">🎓 Government-Recognized Certificates</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">💳 No Credit Card for Free Tier</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">🔒 Secure Payments</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">⚡ Lifetime Access to Enrolled Courses</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <!-- Repeat -->
+    <span class="ticker-item">🌏 Available in 12 Languages</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">📱 Mobile Friendly</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">🎓 Government-Recognized Certificates</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">💳 No Credit Card for Free Tier</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">🔒 Secure Payments</span>
+    <span class="ticker-item ticker-sep">·</span>
+    <span class="ticker-item">⚡ Lifetime Access to Enrolled Courses</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <p class="section-eyebrow">Simple Process</p>
+    <h2 class="section-title">Enroll in 4 Easy Steps</h2>
+    <p class="section-sub">From signup to certificate — the whole journey is designed to be friction-free.</p>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-icon">👤</div>
+        <h3>Create Free Account</h3>
+        <p>Sign up with your email or phone number — no credit card required. Takes under 60 seconds.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-icon">🔍</div>
+        <h3>Browse & Pick a Course</h3>
+        <p>Explore 200+ courses across tech, arts, business, health, and science. Many are completely free.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-icon">💳</div>
+        <h3>Pay Nominal Fee</h3>
+        <p>For premium courses, pay just ₹99–₹499. We accept UPI, cards, net banking, and 40+ global methods.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-icon">🎓</div>
+        <h3>Learn & Get Certified</h3>
+        <p>Study at your own pace. Complete assessments and earn a verified certificate on completion.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section id="courses">
+  <div class="section-inner">
+    <div class="courses-header">
+      <div>
+        <p class="section-eyebrow">Explore</p>
+        <h2 class="section-title">Popular Courses</h2>
+      </div>
+      <div class="filter-tabs">
+        <button class="tab active" onclick="filterCourses('all',this)">All</button>
+        <button class="tab" onclick="filterCourses('tech',this)">Tech</button>
+        <button class="tab" onclick="filterCourses('business',this)">Business</button>
+        <button class="tab" onclick="filterCourses('arts',this)">Arts</button>
+        <button class="tab" onclick="filterCourses('health',this)">Health</button>
+      </div>
+    </div>
+    <div class="courses-grid" id="coursesGrid"></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-inner">
+    <p class="section-eyebrow">Affordable for All</p>
+    <h2 class="section-title">Simple, Honest Pricing</h2>
+    <p class="section-sub">We believe knowledge should not have a price barrier. Choose what fits you.</p>
+    <div class="plans-grid">
+      <div class="plan">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">₹0 <span>/ forever</span></div>
+        <div class="plan-desc">For curious learners starting out</div>
+        <ul class="plan-features">
+          <li>50+ free courses</li>
+          <li>Video lessons & reading material</li>
+          <li>Community forum access</li>
+          <li>Progress tracking</li>
+          <li>Completion badge (no certificate)</li>
+        </ul>
+        <button class="plan-btn plan-btn-outline" onclick="document.getElementById('enroll').scrollIntoView({behavior:'smooth'})">Get Started Free</button>
+      </div>
+      <div class="plan featured">
+        <div class="plan-badge">Most Popular</div>
+        <div class="plan-name">Learner</div>
+        <div class="plan-price">₹99 <span>/ course</span></div>
+        <div class="plan-desc">One course, all premium features</div>
+        <ul class="plan-features">
+          <li>Full course access (lifetime)</li>
+          <li>HD video + downloadable notes</li>
+          <li>Assignments & quizzes</li>
+          <li>Mentor Q&A support</li>
+          <li>Verified certificate on completion</li>
+          <li>Mobile app access</li>
+        </ul>
+        <button class="plan-btn plan-btn-solid" onclick="document.getElementById('enroll').scrollIntoView({behavior:'smooth'})">Enroll Now — ₹99</button>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Pro Pass</div>
+        <div class="plan-price">₹499 <span>/ year</span></div>
+        <div class="plan-desc">Unlimited everything for serious learners</div>
+        <ul class="plan-features">
+          <li>All 200+ courses included</li>
+          <li>Live doubt-clearing sessions</li>
+          <li>1-on-1 mentor calls (2/month)</li>
+          <li>All certificates included</li>
+          <li>Job placement assistance</li>
+          <li>Early access to new courses</li>
+        </ul>
+        <button class="plan-btn plan-btn-gold" onclick="document.getElementById('enroll').scrollIntoView({behavior:'smooth'})">Go Pro — ₹499/yr</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENROLLMENT FORM -->
+<section id="enroll">
+  <div class="section-inner">
+    <div class="enroll-wrapper">
+      <div class="enroll-info">
+        <p class="section-eyebrow">Join Today</p>
+        <h2>Your Learning Journey<br>Starts Here</h2>
+        <p>Fill in the form and we'll set up your free account instantly. Students from any country are welcome — we support 12 languages and multiple payment methods globally.</p>
+        <div class="trust-items">
+          <div class="trust-item">
+            <div class="trust-icon">🌐</div>
+            <div class="trust-text">
+              <strong>Open to all countries</strong>
+              <span>Students from 120+ nations already enrolled</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon">🔒</div>
+            <div class="trust-text">
+              <strong>Secure & private</strong>
+              <span>Your data is encrypted and never sold</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon">⚡</div>
+            <div class="trust-text">
+              <strong>Instant access</strong>
+              <span>Start your first lesson within minutes of signing up</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon">💬</div>
+            <div class="trust-text">
+              <strong>24/7 support</strong>
+              <span>Chat support in English, Hindi, and more</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="enroll-form" id="enrollFormContainer">
+        <div id="formView">
+          <div class="form-title">Create Free Account</div>
+          <div class="form-sub">No credit card needed · Instant access</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name *</label>
+              <input type="text" placeholder="Arjun" required id="fname">
+            </div>
+            <div class="form-group">
+              <label>Last Name *</label>
+              <input type="text" placeholder="Sharma" required id="lname">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" placeholder="arjun@email.com" required id="femail">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="+91 98765 43210" id="fphone">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Country *</label>
+              <select id="fcountry">
+                <option value="">Select country…</option>
+                <option>India</option><option>Bangladesh</option><option>Nepal</option>
+                <option>Sri Lanka</option><option>Pakistan</option><option>Nigeria</option>
+                <option>Kenya</option><option>Indonesia</option><option>Philippines</option>
+                <option>Brazil</option><option>USA</option><option>UK</option>
+                <option>Germany</option><option>Australia</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Preferred Language</label>
+              <select id="flang">
+                <option>English</option><option>Hindi</option><option>Bengali</option>
+                <option>Tamil</option><option>Telugu</option><option>Marathi</option>
+                <option>Urdu</option><option>Swahili</option><option>Portuguese</option>
+                <option>Indonesian</option><option>Arabic</option><option>Spanish</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>I'm interested in…</label>
+            <select id="finterest">
+              <option value="">Choose a subject…</option>
+              <option>Web & App Development</option>
+              <option>Data Science & AI</option>
+              <option>Digital Marketing</option>
+              <option>Business & Entrepreneurship</option>
+              <option>Graphic Design</option>
+              <option>Health & Nutrition</option>
+              <option>English Language</option>
+              <option>Mathematics</option>
+              <option>Science</option>
+              <option>Finance & Accounting</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tell us about yourself (optional)</label>
+            <textarea placeholder="e.g. I'm a Class 12 student from Bhopal looking to learn web development..." id="fbio"></textarea>
+          </div>
+          <button class="form-submit" onclick="submitForm()">Create My Free Account →</button>
+          <p class="form-note">By enrolling you agree to our Terms of Service. We'll never spam you.</p>
+        </div>
+        <div class="success-msg" id="successMsg">
+          <div class="check">🎉</div>
+          <h3>You're Enrolled!</h3>
+          <p>Welcome to EduReach! Check your email for a confirmation link and your first lesson guide. Your learning journey begins now.</p>
+          <br>
+          <a class="btn-primary" href="#courses" style="display:inline-flex;margin:0 auto;">Browse Your Courses →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-inner">
+    <p class="section-eyebrow">Student Stories</p>
+    <h2 class="section-title">Learning Without Limits</h2>
+    <p class="section-sub">Real students. Real outcomes. From villages to cities, across the globe.</p>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"I live in a small town in Bihar with no coding institute nearby. EduReach gave me access to a Python course for ₹99 and now I have a job at a Pune startup. Unbelievable."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:#2C6BED">RK</div>
+          <div><div class="testi-name">Rahul Kumar</div><div class="testi-loc">Bihar, India</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"As a mother of two in Lagos, I couldn't afford traditional courses. The free digital marketing course here transformed my home bakery into an online business."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:#1DBF8A">AO</div>
+          <div><div class="testi-name">Amaka Okonkwo</div><div class="testi-loc">Lagos, Nigeria</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"I'm a refugee in Berlin learning German and web design simultaneously. EduReach's multilingual support made it possible. I completed 3 certificates in 6 months."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:#F5A623">SA</div>
+          <div><div class="testi-name">Sana Al-Hassan</div><div class="testi-loc">Berlin, Germany</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"₹499 for a full year of unlimited courses? I told all my classmates. We're a group of 12 students from a government college and we're all learning data science together."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:#E05C5C">PM</div>
+          <div><div class="testi-name">Priya Mahesh</div><div class="testi-loc">Chennai, India</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"The instructors are world-class and the content rivals what I saw on expensive platforms. Mobile-friendly lessons let me study on my commute daily."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:#6C3FC5">DJ</div>
+          <div><div class="testi-name">Dimas Jaya</div><div class="testi-loc">Jakarta, Indonesia</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"I was 42 and afraid to try online learning. The support team walked me through setup and I finished my first graphic design course. Age is no barrier here."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:#2A9D8F">MS</div>
+          <div><div class="testi-name">Meena Singh</div><div class="testi-loc">Jaipur, India</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo"><span>Edu</span>Reach</div>
+        <p class="footer-desc">Making quality education accessible to every student on earth — regardless of location, background, or income.</p>
+        <br>
+        <div class="footer-langs">
+          <span class="lang-pill">EN</span>
+          <span class="lang-pill">हिं</span>
+          <span class="lang-pill">বাং</span>
+          <span class="lang-pill">தமி</span>
+          <span class="lang-pill">اردو</span>
+          <span class="lang-pill">ES</span>
+        </div>
+      </div>
+      <div>
+        <h4>Learn</h4>
+        <ul>
+          <li><a href="#">All Courses</a></li>
+          <li><a href="#">Free Courses</a></li>
+          <li><a href="#">Certificates</a></li>
+          <li><a href="#">Live Classes</a></li>
+          <li><a href="#">Mentors</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Mission</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Partner With Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Accessibility</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 EduReach. Education for all, forever.</span>
+      <span>Made with ❤️ for students everywhere</span>
+    </div>
+  </div>
+</footer>
+
+<!-- COURSE MODAL -->
+<div class="modal-overlay" id="courseModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modalTitle">Course Name</h2>
+    <div class="modal-course" id="modalMeta"></div>
+    <div id="modalForm">
+      <div class="form-group">
+        <label>Your Name *</label>
+        <input type="text" placeholder="Full name" id="mname">
+      </div>
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" placeholder="your@email.com" id="memail">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" placeholder="+91 …" id="mphone">
+      </div>
+      <button class="form-submit" onclick="enrollModal()">Enroll Now →</button>
+    </div>
+    <div class="success-msg" id="modalSuccess">
+      <div class="check">🎓</div>
+      <h3>Enrolled!</h3>
+      <p>Check your email for access details. Happy learning!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const courses = [
+  { id:1, cat:'tech', icon:'💻', bg:'linear-gradient(135deg,#EBF1FD,#c7d8fb)', tag:'Technology', name:'Full-Stack Web Development', meta:'12 weeks · 48 lessons · Beginner–Advanced', price:'₹99', orig:'₹999', rating:'4.9', free:false },
+  { id:2, cat:'tech', icon:'🤖', bg:'linear-gradient(135deg,#E8FBF4,#a8efd4)', tag:'Technology', name:'Python & Data Science Fundamentals', meta:'8 weeks · 36 lessons · Beginner', price:'Free', orig:null, rating:'4.8', free:true },
+  { id:3, cat:'business', icon:'📈', bg:'linear-gradient(135deg,#FEF9EB,#fce8b4)', tag:'Business', name:'Digital Marketing from Scratch', meta:'6 weeks · 30 lessons · Beginner', price:'Free', orig:null, rating:'4.7', free:true },
+  { id:4, cat:'arts', icon:'🎨', bg:'linear-gradient(135deg,#FDE8F0,#f9c2d8)', tag:'Design', name:'Graphic Design with Canva & Figma', meta:'5 weeks · 22 lessons · Beginner', price:'₹149', orig:'₹599', rating:'4.8', free:false },
+  { id:5, cat:'health', icon:'🧘', bg:'linear-gradient(135deg,#EBF9F5,#b8eee2)', tag:'Health', name:'Nutrition, Wellness & Healthy Habits', meta:'4 weeks · 18 lessons · All levels', price:'Free', orig:null, rating:'4.6', free:true },
+  { id:6, cat:'tech', icon:'📱', bg:'linear-gradient(135deg,#F0EBFD,#d4c4fa)', tag:'Technology', name:'Android App Development (Kotlin)', meta:'10 weeks · 40 lessons · Intermediate', price:'₹199', orig:'₹1499', rating:'4.9', free:false },
+  { id:7, cat:'business', icon:'💰', bg:'linear-gradient(135deg,#FEF0EB,#f9cdb4)', tag:'Finance', name:'Personal Finance & Investment Basics', meta:'3 weeks · 15 lessons · Beginner', price:'Free', orig:null, rating:'4.7', free:true },
+  { id:8, cat:'arts', icon:'✍️', bg:'linear-gradient(135deg,#EBEFF8,#c4cfed)', tag:'Writing', name:'Creative Writing & Storytelling', meta:'4 weeks · 20 lessons · All levels', price:'₹99', orig:'₹499', rating:'4.8', free:false },
+];
+
+function renderCourses(filter='all') {
+  const grid = document.getElementById('coursesGrid');
+  const list = filter === 'all' ? courses : courses.filter(c => c.cat === filter);
+  grid.innerHTML = list.map(c => `
+    <div class="course-card">
+      <div class="course-thumb" style="background:${c.bg}">${c.icon}</div>
+      <div class="course-body">
+        <div class="course-tag">${c.tag}</div>
+        <div class="course-name">${c.name}</div>
+        <div class="stars">★★★★★</div>
+        <div class="course-meta">${c.meta}</div>
+        <div class="course-footer">
+          <div class="course-price">
+            ${c.price}
+            ${c.orig ? `<span class="orig">${c.orig}</span>` : ''}
+            ${c.free ? `<span class="free-badge">FREE</span>` : ''}
+          </div>
+          <button class="enroll-btn" onclick="openModal('${c.name}','${c.price}','${c.tag}')">Enroll</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCourses(cat, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderCourses(cat);
+}
+
+function openModal(name, price, tag) {
+  document.getElementById('modalTitle').textContent = name;
+  document.getElementById('modalMeta').textContent = `${tag} · ${price}`;
+  document.getElementById('modalForm').style.display = 'block';
+  document.getElementById('modalSuccess').style.display = 'none';
+  document.getElementById('courseModal').classList.add('open');
+}
+function closeModal() { document.getElementById('courseModal').classList.remove('open'); }
+
+function enrollModal() {
+  const name = document.getElementById('mname').value.trim();
+  const email = document.getElementById('memail').value.trim();
+  if (!name || !email) { alert('Please enter your name and email.'); return; }
+  document.getElementById('modalForm').style.display = 'none';
+  document.getElementById('modalSuccess').style.display = 'block';
+}
+
+function submitForm() {
+  const fname = document.getElementById('fname').value.trim();
+  const email = document.getElementById('femail').value.trim();
+  const country = document.getElementById('fcountry').value;
+  if (!fname || !email || !country) { alert('Please fill in all required fields.'); return; }
+  document.getElementById('formView').style.display = 'none';
+  document.getElementById('successMsg').style.display = 'block';
+}
+
+function toggleMenu(el) {
+  // Simple mobile toggle placeholder
+  alert('Mobile menu: Home | Courses | Pricing | Contact');
+}
+
+window.onclick = function(e) {
+  const modal = document.getElementById('courseModal');
+  if (e.target === modal) closeModal();
+}
+
+renderCourses();
+</script>
+</body>
+</html>
